@@ -1,0 +1,1178 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8"/>
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no"/>
+<meta name="theme-color" content="#1a6b2e"/>
+<meta name="description" content="AgroAid - Offline Agriculture Advisory App for Nigerian Farmers"/>
+<meta name="apple-mobile-web-app-capable" content="yes"/>
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent"/>
+<meta name="apple-mobile-web-app-title" content="AgroAid"/>
+<link rel="manifest" href="manifest.json"/>
+<link rel="apple-touch-icon" href="icons/icon-192.png"/>
+<title>AgroAid – Farm Advisory</title>
+<style>
+/* ===== RESET & BASE ===== */
+*{box-sizing:border-box;margin:0;padding:0;-webkit-tap-highlight-color:transparent;}
+html,body{height:100%;font-family:'Segoe UI',system-ui,-apple-system,sans-serif;background:#f0f7f1;color:#1c2d1e;overscroll-behavior:none;}
+:root{
+  --green-dark:#1a6b2e;
+  --green-mid:#2d9e4f;
+  --green-light:#4dc97a;
+  --green-pale:#e6f5eb;
+  --green-pale2:#d0edda;
+  --amber:#e8a020;
+  --amber-light:#fff3dc;
+  --red:#c0392b;
+  --red-light:#fdecea;
+  --text-dark:#1c2d1e;
+  --text-mid:#3d5940;
+  --text-light:#6b8f70;
+  --white:#ffffff;
+  --shadow:0 2px 12px rgba(26,107,46,.12);
+  --radius:14px;
+  --radius-sm:8px;
+}
+
+/* ===== APP SHELL ===== */
+#app{display:flex;flex-direction:column;height:100dvh;max-width:430px;margin:0 auto;background:#f0f7f1;position:relative;overflow:hidden;}
+
+/* ===== SCREENS ===== */
+.screen{display:none;flex-direction:column;flex:1;overflow:hidden;}
+.screen.active{display:flex;}
+
+/* ===== TOP BAR ===== */
+.topbar{background:var(--green-dark);color:white;padding:14px 16px 12px;display:flex;align-items:center;gap:10px;flex-shrink:0;box-shadow:0 2px 8px rgba(0,0,0,.2);}
+.topbar .back-btn{background:rgba(255,255,255,.15);border:none;color:white;width:34px;height:34px;border-radius:50%;cursor:pointer;font-size:18px;display:flex;align-items:center;justify-content:center;flex-shrink:0;}
+.topbar h1{font-size:17px;font-weight:700;flex:1;letter-spacing:.2px;}
+.topbar .topbar-icon{font-size:22px;}
+
+/* ===== BOTTOM NAV ===== */
+.bottom-nav{display:flex;background:var(--white);border-top:1.5px solid var(--green-pale2);flex-shrink:0;padding-bottom:env(safe-area-inset-bottom);}
+.nav-btn{flex:1;display:flex;flex-direction:column;align-items:center;padding:10px 4px 8px;cursor:pointer;border:none;background:none;color:var(--text-light);font-size:10px;font-weight:600;gap:3px;transition:color .2s;}
+.nav-btn .nav-icon{font-size:22px;line-height:1;}
+.nav-btn.active{color:var(--green-dark);}
+.nav-btn.active .nav-icon{filter:drop-shadow(0 0 4px rgba(26,107,46,.3));}
+
+/* ===== SCROLL CONTENT ===== */
+.scroll-content{flex:1;overflow-y:auto;-webkit-overflow-scrolling:touch;padding:16px;}
+.scroll-content::-webkit-scrollbar{display:none;}
+
+/* ===== HOME SCREEN ===== */
+.hero-banner{background:linear-gradient(135deg,var(--green-dark) 0%,var(--green-mid) 100%);border-radius:var(--radius);padding:20px;margin-bottom:16px;position:relative;overflow:hidden;}
+.hero-banner::after{content:'🌱';position:absolute;right:16px;bottom:-4px;font-size:64px;opacity:.25;}
+.hero-greeting{font-size:13px;color:rgba(255,255,255,.8);font-weight:500;margin-bottom:4px;}
+.hero-name{font-size:22px;font-weight:800;color:white;margin-bottom:8px;}
+.hero-sub{font-size:12px;color:rgba(255,255,255,.75);}
+.offline-badge{display:inline-flex;align-items:center;gap:5px;background:rgba(255,255,255,.15);border-radius:20px;padding:4px 10px;font-size:11px;color:white;margin-top:10px;}
+.offline-badge::before{content:'';width:7px;height:7px;background:#4dc97a;border-radius:50%;display:inline-block;}
+
+.search-box{background:white;border-radius:var(--radius);padding:12px 16px;display:flex;align-items:center;gap:10px;box-shadow:var(--shadow);margin-bottom:18px;}
+.search-box input{flex:1;border:none;outline:none;font-size:14px;color:var(--text-dark);background:transparent;}
+.search-box input::placeholder{color:var(--text-light);}
+.search-icon{font-size:18px;color:var(--text-light);}
+
+.section-title{font-size:15px;font-weight:700;color:var(--text-dark);margin-bottom:12px;display:flex;align-items:center;gap:6px;}
+.section-title::before{content:'';width:3px;height:16px;background:var(--green-mid);border-radius:2px;display:inline-block;}
+
+.quick-actions{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-bottom:20px;}
+.quick-card{background:white;border-radius:var(--radius);padding:16px 14px;cursor:pointer;box-shadow:var(--shadow);display:flex;flex-direction:column;gap:6px;border:1.5px solid transparent;transition:all .2s;active:scale(.97);}
+.quick-card:active{transform:scale(.97);border-color:var(--green-light);}
+.quick-card .qc-icon{font-size:28px;line-height:1;}
+.quick-card .qc-title{font-size:13px;font-weight:700;color:var(--text-dark);}
+.quick-card .qc-sub{font-size:11px;color:var(--text-light);}
+
+.tips-strip{display:flex;gap:10px;overflow-x:auto;padding-bottom:8px;-webkit-overflow-scrolling:touch;scroll-snap-type:x mandatory;}
+.tips-strip::-webkit-scrollbar{display:none;}
+.tip-pill{flex-shrink:0;background:var(--green-pale);border-radius:20px;padding:8px 14px;font-size:12px;color:var(--green-dark);font-weight:600;cursor:pointer;scroll-snap-align:start;border:1.5px solid var(--green-pale2);white-space:nowrap;}
+.tip-pill.active-filter{background:var(--green-dark);color:white;border-color:var(--green-dark);}
+
+/* ===== CROP CARDS ===== */
+.crop-grid{display:grid;grid-template-columns:1fr 1fr;gap:12px;}
+.crop-card{background:white;border-radius:var(--radius);overflow:hidden;box-shadow:var(--shadow);cursor:pointer;transition:transform .2s;}
+.crop-card:active{transform:scale(.97);}
+.crop-card-img{height:90px;display:flex;align-items:center;justify-content:center;font-size:52px;}
+.crop-card-body{padding:10px 12px;}
+.crop-card-name{font-size:14px;font-weight:700;color:var(--text-dark);}
+.crop-card-sub{font-size:11px;color:var(--text-light);margin-top:2px;}
+
+/* ===== DETAIL VIEW ===== */
+.detail-hero{background:linear-gradient(135deg,var(--green-dark),var(--green-mid));padding:24px 16px;text-align:center;flex-shrink:0;}
+.detail-emoji{font-size:70px;display:block;margin-bottom:8px;}
+.detail-title{font-size:22px;font-weight:800;color:white;}
+.detail-sub{font-size:13px;color:rgba(255,255,255,.8);margin-top:4px;}
+
+.info-card{background:white;border-radius:var(--radius);padding:16px;margin-bottom:12px;box-shadow:var(--shadow);}
+.info-card h3{font-size:13px;font-weight:700;color:var(--green-dark);margin-bottom:10px;display:flex;align-items:center;gap:6px;}
+.info-row{display:flex;align-items:flex-start;gap:10px;padding:7px 0;border-bottom:1px solid var(--green-pale);font-size:13px;}
+.info-row:last-child{border-bottom:none;}
+.info-label{color:var(--text-light);font-weight:600;font-size:12px;min-width:90px;flex-shrink:0;}
+.info-value{color:var(--text-dark);flex:1;line-height:1.4;}
+.tag-badge{display:inline-block;background:var(--green-pale);color:var(--green-dark);border-radius:20px;padding:3px 10px;font-size:11px;font-weight:600;margin:2px 2px 2px 0;}
+.tag-badge.amber{background:var(--amber-light);color:#7a4800;}
+.tag-badge.red{background:var(--red-light);color:var(--red);}
+
+.bookmark-btn{position:fixed;bottom:80px;right:20px;width:52px;height:52px;border-radius:50%;background:var(--green-dark);color:white;border:none;font-size:22px;cursor:pointer;box-shadow:0 4px 16px rgba(26,107,46,.4);display:flex;align-items:center;justify-content:center;z-index:50;transition:transform .2s;}
+.bookmark-btn:active{transform:scale(.9);}
+.bookmark-btn.bookmarked{background:var(--amber);}
+
+/* ===== DISEASE CARDS ===== */
+.disease-list{display:flex;flex-direction:column;gap:12px;}
+.disease-card{background:white;border-radius:var(--radius);overflow:hidden;cursor:pointer;box-shadow:var(--shadow);transition:transform .2s;}
+.disease-card:active{transform:scale(.98);}
+.disease-card-header{padding:14px 16px;display:flex;align-items:center;gap:12px;}
+.disease-icon-wrap{width:48px;height:48px;border-radius:12px;display:flex;align-items:center;justify-content:center;font-size:26px;flex-shrink:0;}
+.disease-card-name{font-size:15px;font-weight:700;color:var(--text-dark);}
+.disease-card-crops{font-size:11px;color:var(--text-light);margin-top:2px;}
+.severity-dot{width:8px;height:8px;border-radius:50%;margin-left:auto;flex-shrink:0;}
+.severity-high{background:#e74c3c;}
+.severity-med{background:var(--amber);}
+.severity-low{background:var(--green-light);}
+
+/* ===== WEATHER SECTION ===== */
+.weather-season-tabs{display:flex;background:white;border-radius:var(--radius);padding:4px;box-shadow:var(--shadow);margin-bottom:16px;}
+.season-tab{flex:1;padding:10px 6px;text-align:center;border-radius:10px;font-size:12px;font-weight:700;cursor:pointer;border:none;background:transparent;color:var(--text-light);transition:all .2s;}
+.season-tab.active{background:var(--green-dark);color:white;}
+
+.weather-card{background:white;border-radius:var(--radius);padding:16px;margin-bottom:12px;box-shadow:var(--shadow);}
+.weather-card-title{font-size:14px;font-weight:700;color:var(--text-dark);margin-bottom:12px;display:flex;align-items:center;gap:8px;}
+.weather-tip-item{display:flex;align-items:flex-start;gap:10px;padding:8px 0;border-bottom:1px solid var(--green-pale);font-size:13px;line-height:1.5;color:var(--text-mid);}
+.weather-tip-item:last-child{border-bottom:none;}
+.weather-tip-item .tip-dot{width:6px;height:6px;border-radius:50%;background:var(--green-mid);margin-top:6px;flex-shrink:0;}
+
+/* ===== BOOKMARKS ===== */
+.empty-state{text-align:center;padding:48px 24px;}
+.empty-state .empty-icon{font-size:64px;margin-bottom:16px;display:block;}
+.empty-state h3{font-size:18px;font-weight:700;color:var(--text-dark);margin-bottom:8px;}
+.empty-state p{font-size:13px;color:var(--text-light);line-height:1.6;}
+.bookmark-list{display:flex;flex-direction:column;gap:12px;}
+.bookmark-item{background:white;border-radius:var(--radius);padding:14px 16px;display:flex;align-items:center;gap:12px;box-shadow:var(--shadow);cursor:pointer;}
+.bookmark-item:active{transform:scale(.98);}
+.bookmark-item-icon{font-size:28px;width:44px;height:44px;display:flex;align-items:center;justify-content:center;background:var(--green-pale);border-radius:10px;flex-shrink:0;}
+.bookmark-item-title{font-size:14px;font-weight:700;color:var(--text-dark);}
+.bookmark-item-type{font-size:11px;color:var(--text-light);margin-top:2px;}
+.bookmark-remove{margin-left:auto;background:var(--red-light);border:none;color:var(--red);width:32px;height:32px;border-radius:50%;cursor:pointer;font-size:16px;display:flex;align-items:center;justify-content:center;flex-shrink:0;}
+
+/* ===== SETTINGS ===== */
+.settings-group{background:white;border-radius:var(--radius);overflow:hidden;box-shadow:var(--shadow);margin-bottom:16px;}
+.settings-item{display:flex;align-items:center;padding:15px 16px;border-bottom:1px solid var(--green-pale);gap:12px;cursor:pointer;}
+.settings-item:last-child{border-bottom:none;}
+.settings-item:active{background:var(--green-pale);}
+.settings-item-icon{font-size:22px;width:36px;text-align:center;flex-shrink:0;}
+.settings-item-text{flex:1;}
+.settings-item-title{font-size:14px;font-weight:600;color:var(--text-dark);}
+.settings-item-sub{font-size:11px;color:var(--text-light);margin-top:2px;}
+.settings-item-chevron{color:var(--text-light);font-size:16px;}
+.toggle-switch{width:44px;height:24px;border-radius:12px;background:#ccc;position:relative;cursor:pointer;border:none;transition:background .2s;flex-shrink:0;}
+.toggle-switch.on{background:var(--green-mid);}
+.toggle-switch::after{content:'';position:absolute;top:2px;left:2px;width:20px;height:20px;border-radius:50%;background:white;transition:left .2s;box-shadow:0 1px 4px rgba(0,0,0,.2);}
+.toggle-switch.on::after{left:22px;}
+.profile-banner{background:linear-gradient(135deg,var(--green-dark),var(--green-mid));border-radius:var(--radius);padding:20px;display:flex;align-items:center;gap:14px;margin-bottom:16px;box-shadow:var(--shadow);}
+.profile-avatar{width:56px;height:56px;border-radius:50%;background:rgba(255,255,255,.2);display:flex;align-items:center;justify-content:center;font-size:28px;border:2px solid rgba(255,255,255,.4);flex-shrink:0;}
+.profile-name{font-size:17px;font-weight:800;color:white;}
+.profile-sub{font-size:12px;color:rgba(255,255,255,.75);margin-top:3px;}
+
+/* ===== REMINDER MODAL ===== */
+.modal-overlay{position:fixed;inset:0;background:rgba(0,0,0,.5);z-index:100;display:flex;align-items:flex-end;justify-content:center;opacity:0;pointer-events:none;transition:opacity .25s;}
+.modal-overlay.open{opacity:1;pointer-events:all;}
+.modal-sheet{background:white;border-radius:20px 20px 0 0;width:100%;max-width:430px;padding:20px 20px calc(20px + env(safe-area-inset-bottom));transform:translateY(100%);transition:transform .3s cubic-bezier(.4,0,.2,1);}
+.modal-overlay.open .modal-sheet{transform:translateY(0);}
+.modal-handle{width:36px;height:4px;background:#ddd;border-radius:2px;margin:0 auto 20px;}
+.modal-title{font-size:18px;font-weight:800;color:var(--text-dark);margin-bottom:16px;}
+.modal-input{width:100%;padding:13px 16px;border:1.5px solid var(--green-pale2);border-radius:var(--radius-sm);font-size:14px;outline:none;color:var(--text-dark);background:#fafafa;margin-bottom:12px;}
+.modal-input:focus{border-color:var(--green-mid);}
+.modal-btn{width:100%;padding:14px;border-radius:var(--radius);font-size:15px;font-weight:700;border:none;cursor:pointer;margin-top:4px;}
+.modal-btn.primary{background:var(--green-dark);color:white;}
+.modal-btn.secondary{background:var(--green-pale);color:var(--green-dark);margin-top:8px;}
+
+/* ===== REMINDERS LIST ===== */
+.reminder-item{display:flex;align-items:center;gap:12px;background:white;border-radius:var(--radius-sm);padding:14px;box-shadow:var(--shadow);margin-bottom:10px;}
+.reminder-time{font-size:13px;font-weight:700;color:var(--green-dark);min-width:60px;}
+.reminder-text{flex:1;font-size:13px;color:var(--text-dark);}
+.reminder-delete{background:none;border:none;color:var(--red);font-size:18px;cursor:pointer;padding:4px;line-height:1;}
+
+/* ===== SEARCH RESULTS ===== */
+.search-result-item{background:white;border-radius:var(--radius-sm);padding:14px;margin-bottom:8px;display:flex;align-items:center;gap:12px;cursor:pointer;box-shadow:var(--shadow);}
+.search-result-item:active{transform:scale(.98);}
+.sr-icon{font-size:24px;width:40px;height:40px;background:var(--green-pale);border-radius:8px;display:flex;align-items:center;justify-content:center;flex-shrink:0;}
+.sr-title{font-size:14px;font-weight:700;color:var(--text-dark);}
+.sr-type{font-size:11px;color:var(--text-light);margin-top:2px;}
+
+/* ===== TOAST ===== */
+.toast{position:fixed;bottom:90px;left:50%;transform:translateX(-50%) translateY(20px);background:var(--text-dark);color:white;padding:10px 20px;border-radius:24px;font-size:13px;font-weight:600;z-index:200;opacity:0;transition:all .3s;pointer-events:none;white-space:nowrap;}
+.toast.show{opacity:1;transform:translateX(-50%) translateY(0);}
+.toast.green{background:var(--green-dark);}
+
+/* ===== UTILITIES ===== */
+.mt-8{margin-top:8px;}
+.mt-16{margin-top:16px;}
+.mb-12{margin-bottom:12px;}
+.color-rainy{background:linear-gradient(135deg,#1565c0,#42a5f5)!important;}
+.color-dry{background:linear-gradient(135deg,#e65100,#ffa726)!important;}
+.color-flood{background:linear-gradient(135deg,#2e7d32,#66bb6a)!important;}
+.chip-row{display:flex;flex-wrap:wrap;gap:6px;margin-top:4px;}
+</style>
+</head>
+<body>
+<div id="app">
+
+<!-- ============ HOME SCREEN ============ -->
+<div class="screen active" id="screen-home">
+  <div class="scroll-content" id="home-scroll">
+    <!-- Hero -->
+    <div class="hero-banner">
+      <div class="hero-greeting">Good day, Farmer 👋</div>
+      <div class="hero-name">Welcome to AgroAid</div>
+      <div class="hero-sub">Your offline farming companion</div>
+      <div class="offline-badge">Available Offline · All Data Stored Locally</div>
+    </div>
+
+    <!-- Search -->
+    <div class="search-box">
+      <span class="search-icon">🔍</span>
+      <input type="text" id="home-search" placeholder="Search crops, diseases, tips…" oninput="handleSearch(this.value)"/>
+    </div>
+
+    <!-- Search Results -->
+    <div id="search-results" style="display:none;margin-bottom:16px;"></div>
+
+    <!-- Quick Actions -->
+    <div class="section-title">Quick Actions</div>
+    <div class="quick-actions">
+      <div class="quick-card" onclick="navigate('crops')">
+        <span class="qc-icon">🌽</span>
+        <div class="qc-title">Crop Advisory</div>
+        <div class="qc-sub">5 major crops</div>
+      </div>
+      <div class="quick-card" onclick="navigate('diseases')">
+        <span class="qc-icon">🔬</span>
+        <div class="qc-title">Disease Diagnosis</div>
+        <div class="qc-sub">4 common diseases</div>
+      </div>
+      <div class="quick-card" onclick="navigate('weather')">
+        <span class="qc-icon">🌦️</span>
+        <div class="qc-title">Weather Tips</div>
+        <div class="qc-sub">Season guidance</div>
+      </div>
+      <div class="quick-card" onclick="openReminderModal()">
+        <span class="qc-icon">⏰</span>
+        <div class="qc-title">Set Reminder</div>
+        <div class="qc-sub">Farm schedule</div>
+      </div>
+    </div>
+
+    <!-- Popular Crops Strip -->
+    <div class="section-title mt-8">Popular Crops</div>
+    <div class="tips-strip mb-12" id="crop-filter-strip">
+      <div class="tip-pill active-filter" onclick="filterCropStrip(this,'all')">All</div>
+      <div class="tip-pill" onclick="filterCropStrip(this,'grain')">Grains</div>
+      <div class="tip-pill" onclick="filterCropStrip(this,'root')">Root Crops</div>
+      <div class="tip-pill" onclick="filterCropStrip(this,'veg')">Vegetables</div>
+    </div>
+    <div class="crop-grid" id="home-crop-grid"></div>
+
+    <div style="height:16px;"></div>
+  </div>
+</div>
+
+<!-- ============ CROPS SCREEN ============ -->
+<div class="screen" id="screen-crops">
+  <div class="topbar">
+    <button class="back-btn" onclick="navigate('home')">←</button>
+    <h1>🌾 Crop Advisory</h1>
+  </div>
+  <div class="scroll-content">
+    <div class="crop-grid" id="crops-grid"></div>
+    <div style="height:16px;"></div>
+  </div>
+</div>
+
+<!-- ============ CROP DETAIL SCREEN ============ -->
+<div class="screen" id="screen-crop-detail">
+  <div class="topbar" id="crop-detail-topbar">
+    <button class="back-btn" onclick="goBackFromDetail('crops')">←</button>
+    <h1 id="crop-detail-topbar-title">Crop Detail</h1>
+  </div>
+  <div class="scroll-content" id="crop-detail-content"></div>
+  <button class="bookmark-btn" id="crop-bookmark-btn" onclick="toggleBookmark('crop')">🔖</button>
+</div>
+
+<!-- ============ DISEASES SCREEN ============ -->
+<div class="screen" id="screen-diseases">
+  <div class="topbar">
+    <button class="back-btn" onclick="navigate('home')">←</button>
+    <h1>🔬 Disease Diagnosis</h1>
+  </div>
+  <div class="scroll-content">
+    <div class="disease-list" id="diseases-list"></div>
+    <div style="height:16px;"></div>
+  </div>
+</div>
+
+<!-- ============ DISEASE DETAIL SCREEN ============ -->
+<div class="screen" id="screen-disease-detail">
+  <div class="topbar" id="disease-detail-topbar">
+    <button class="back-btn" onclick="goBackFromDetail('diseases')">←</button>
+    <h1 id="disease-detail-topbar-title">Disease Detail</h1>
+  </div>
+  <div class="scroll-content" id="disease-detail-content"></div>
+  <button class="bookmark-btn" id="disease-bookmark-btn" onclick="toggleBookmark('disease')">🔖</button>
+</div>
+
+<!-- ============ WEATHER SCREEN ============ -->
+<div class="screen" id="screen-weather">
+  <div class="topbar">
+    <button class="back-btn" onclick="navigate('home')">←</button>
+    <h1>🌦️ Weather Tips</h1>
+  </div>
+  <div class="scroll-content">
+    <div class="weather-season-tabs">
+      <button class="season-tab active" onclick="showSeason(this,'rainy')">🌧️ Rainy</button>
+      <button class="season-tab" onclick="showSeason(this,'dry')">☀️ Dry</button>
+      <button class="season-tab" onclick="showSeason(this,'flood')">🌊 Flood</button>
+    </div>
+    <div id="weather-content"></div>
+  </div>
+</div>
+
+<!-- ============ BOOKMARKS SCREEN ============ -->
+<div class="screen" id="screen-bookmarks">
+  <div class="topbar">
+    <h1>🔖 Saved Items</h1>
+  </div>
+  <div class="scroll-content" id="bookmarks-content"></div>
+</div>
+
+<!-- ============ SETTINGS SCREEN ============ -->
+<div class="screen" id="screen-settings">
+  <div class="topbar">
+    <h1>⚙️ Settings</h1>
+  </div>
+  <div class="scroll-content">
+    <div class="profile-banner">
+      <div class="profile-avatar">👨‍🌾</div>
+      <div>
+        <div class="profile-name" id="settings-name">Farmer</div>
+        <div class="profile-sub">AgroAid User · Offline Mode</div>
+      </div>
+    </div>
+
+    <!-- Reminders -->
+    <div class="section-title">⏰ Reminders</div>
+    <div id="reminders-list" style="margin-bottom:16px;"></div>
+    <button onclick="openReminderModal()" style="width:100%;padding:13px;background:var(--green-pale);border:1.5px dashed var(--green-mid);border-radius:var(--radius);font-size:14px;font-weight:700;color:var(--green-dark);cursor:pointer;margin-bottom:20px;">+ Add New Reminder</button>
+
+    <div class="section-title">Preferences</div>
+    <div class="settings-group">
+      <div class="settings-item" onclick="editName()">
+        <span class="settings-item-icon">👤</span>
+        <div class="settings-item-text">
+          <div class="settings-item-title">Your Name</div>
+          <div class="settings-item-sub" id="name-display">Tap to set your name</div>
+        </div>
+        <span class="settings-item-chevron">›</span>
+      </div>
+      <div class="settings-item">
+        <span class="settings-item-icon">🌙</span>
+        <div class="settings-item-text">
+          <div class="settings-item-title">Notifications</div>
+          <div class="settings-item-sub">Farm reminders</div>
+        </div>
+        <button class="toggle-switch on" id="notif-toggle" onclick="this.classList.toggle('on')"></button>
+      </div>
+      <div class="settings-item">
+        <span class="settings-item-icon">🗂️</span>
+        <div class="settings-item-text">
+          <div class="settings-item-title">Language</div>
+          <div class="settings-item-sub">English</div>
+        </div>
+        <span class="settings-item-chevron">›</span>
+      </div>
+    </div>
+
+    <div class="section-title">App Info</div>
+    <div class="settings-group">
+      <div class="settings-item">
+        <span class="settings-item-icon">📱</span>
+        <div class="settings-item-text">
+          <div class="settings-item-title">Version</div>
+          <div class="settings-item-sub">AgroAid v1.0.0</div>
+        </div>
+      </div>
+      <div class="settings-item">
+        <span class="settings-item-icon">📶</span>
+        <div class="settings-item-text">
+          <div class="settings-item-title">Storage Mode</div>
+          <div class="settings-item-sub">All data stored locally on device</div>
+        </div>
+        <span style="font-size:11px;color:var(--green-dark);font-weight:700;background:var(--green-pale);padding:3px 8px;border-radius:10px;">Active</span>
+      </div>
+      <div class="settings-item" onclick="clearData()">
+        <span class="settings-item-icon">🗑️</span>
+        <div class="settings-item-text">
+          <div class="settings-item-title" style="color:var(--red);">Clear All Data</div>
+          <div class="settings-item-sub">Reset bookmarks & reminders</div>
+        </div>
+      </div>
+    </div>
+    <div style="height:16px;"></div>
+  </div>
+</div>
+
+<!-- ============ BOTTOM NAV ============ -->
+<nav class="bottom-nav">
+  <button class="nav-btn active" onclick="navigate('home')" id="nav-home">
+    <span class="nav-icon">🏠</span>Home
+  </button>
+  <button class="nav-btn" onclick="navigate('crops')" id="nav-crops">
+    <span class="nav-icon">🌾</span>Crops
+  </button>
+  <button class="nav-btn" onclick="navigate('diseases')" id="nav-diseases">
+    <span class="nav-icon">🔬</span>Diseases
+  </button>
+  <button class="nav-btn" onclick="navigate('bookmarks')" id="nav-bookmarks">
+    <span class="nav-icon">🔖</span>Saved
+  </button>
+  <button class="nav-btn" onclick="navigate('settings')" id="nav-settings">
+    <span class="nav-icon">⚙️</span>Settings
+  </button>
+</nav>
+</div>
+
+<!-- ============ REMINDER MODAL ============ -->
+<div class="modal-overlay" id="reminder-modal" onclick="closeModalOnOutside(event)">
+  <div class="modal-sheet">
+    <div class="modal-handle"></div>
+    <div class="modal-title">⏰ Set Farm Reminder</div>
+    <input class="modal-input" id="reminder-text" type="text" placeholder="E.g. Apply fertilizer to maize field"/>
+    <input class="modal-input" id="reminder-time" type="time" value="06:00"/>
+    <button class="modal-btn primary" onclick="saveReminder()">Save Reminder</button>
+    <button class="modal-btn secondary" onclick="closeModal()">Cancel</button>
+  </div>
+</div>
+
+<!-- ============ TOAST ============ -->
+<div class="toast" id="toast"></div>
+
+<script>
+// ===================================================
+//  DATA LAYER
+// ===================================================
+const CROPS = [
+  {
+    id:'maize', name:'Maize', emoji:'🌽', category:'grain',
+    bg:'linear-gradient(135deg,#f9a825,#f57f17)',
+    subtitle:'Nigeria\'s most popular staple crop',
+    season:'March – April (early maize) · September (late season)',
+    soil:'Well-drained loamy or sandy loam soil, pH 5.5–7.0',
+    fertilizer:'NPK 15-15-15 at planting (50 kg/ha), then Urea top-dress at 4 weeks',
+    harvest:'90–120 days after planting (July–August or December–January)',
+    spacing:'75 cm × 25 cm (2 seeds per hole)',
+    water:'500–800 mm rainfall; irrigate during dry spells at flowering stage',
+    tips:[
+      'Clear land 2–3 weeks before planting for weed control',
+      'Plant 3–5 cm deep to ensure good germination',
+      'Remove weeds at 3 and 6 weeks after planting',
+      'Watch for fall armyworm – spray neem-based insecticide early',
+      'Store at <13% moisture to avoid aflatoxin contamination',
+    ]
+  },
+  {
+    id:'rice', name:'Rice', emoji:'🌾', category:'grain',
+    bg:'linear-gradient(135deg,#43a047,#1b5e20)',
+    subtitle:'Second most important food crop in Nigeria',
+    season:'Rainy season: April–May planting; Dry season: October–November (irrigated)',
+    soil:'Lowland, paddy or upland — clayey or clay loam soil that retains water',
+    fertilizer:'Basal NPK 20-10-10 at transplanting; Urea top-dress at tillering (4–5 weeks)',
+    harvest:'100–130 days after sowing (harvest when 85% of grains turn golden)',
+    spacing:'20 cm × 20 cm for transplanted; 30 cm × 10 cm for direct seeding',
+    water:'Needs standing water (5–10 cm) during vegetative stage; drain 2 weeks before harvest',
+    tips:[
+      'Use certified seeds (FARO 44, FARO 52 are popular improved varieties)',
+      'Pre-soak seeds for 24 hours before sowing to improve germination',
+      'Keep nursery bed moist for the first 20 days',
+      'Control weeds intensively in the first 30 days',
+      'Thresh immediately after harvest to reduce losses',
+    ]
+  },
+  {
+    id:'cassava', name:'Cassava', emoji:'🥔', category:'root',
+    bg:'linear-gradient(135deg,#8d6e63,#4e342e)',
+    subtitle:'Drought-tolerant cash and food crop',
+    season:'Start of rainy season: March–April (planting is flexible)',
+    soil:'Well-drained sandy loam or loamy soil; does poorly in waterlogged areas',
+    fertilizer:'NPK 12-12-17 at 8 weeks after planting (300 kg/ha); potassium boosts root size',
+    harvest:'8–24 months depending on variety (TMS varieties ready at 12 months)',
+    spacing:'1 m × 1 m standard; 80 cm × 80 cm for dense planting',
+    water:'600–1000 mm rain; no irrigation needed if planted at season start',
+    tips:[
+      'Use disease-free stem cuttings (30–45 cm length, 5–7 nodes)',
+      'Plant stem at 45° angle for best root development',
+      'Weed control is critical in first 3 months',
+      'Harvest at right maturity — roots become fibrous if left too long',
+      'Process within 48 hours of harvest to avoid post-harvest deterioration',
+    ]
+  },
+  {
+    id:'yam', name:'Yam', emoji:'🫚', category:'root',
+    bg:'linear-gradient(135deg,#c0ca33,#827717)',
+    subtitle:'The king of crops in Nigeria',
+    season:'November–January (mounds prepared); plant setts February–March',
+    soil:'Deep, fertile, well-drained loamy soil rich in organic matter',
+    fertilizer:'Organic manure (compost) at land prep; NPK 20-10-10 at 6–8 weeks after sprouting',
+    harvest:'7–9 months after planting (October–December); harvest when leaves yellow',
+    spacing:'1 m × 1 m on ridges or mounds of 30–50 cm height',
+    water:'1000–1500 mm; sensitive to drought during tuber bulking (5–7 months)',
+    tips:[
+      'Use small (300–500 g) seed yams or yam minisetts for planting material',
+      'Treat setts with wood ash or fungicide to prevent rot',
+      'Stake plants for vertical growth support after sprouting',
+      'Mound-building before planting improves tuber size',
+      'Store harvested yams in a well-ventilated barn in cool dry conditions',
+    ]
+  },
+  {
+    id:'tomato', name:'Tomato', emoji:'🍅', category:'veg',
+    bg:'linear-gradient(135deg,#e53935,#b71c1c)',
+    subtitle:'High-value vegetable for income and nutrition',
+    season:'Dry season (Nov–Feb) for best yield; can be grown year-round with irrigation',
+    soil:'Well-drained loamy or sandy loam soil, pH 6.0–6.8; enrich with compost',
+    fertilizer:'NPK 15-15-15 basal; foliar spray with micronutrients at flowering; Calcium prevents blossom end rot',
+    harvest:'70–90 days after transplanting (harvest at first red blush for market)',
+    spacing:'60 cm × 45 cm in rows; stake plants at 30 cm height',
+    water:'Regular irrigation (every 2–3 days); avoid overhead watering to reduce blight risk',
+    tips:[
+      'Start seeds in nursery trays 4–6 weeks before transplanting',
+      'Harden seedlings for 1 week before transplanting to field',
+      'Mulch around plants to retain moisture and suppress weeds',
+      'Remove suckers (side shoots) for better fruit development',
+      'Spray for Tuta absoluta (tomato leaf miner) weekly during fruiting',
+    ]
+  },
+];
+
+const DISEASES = [
+  {
+    id:'leaf-spot', name:'Leaf Spot', emoji:'🍃', severity:'med',
+    color:'linear-gradient(135deg,#388e3c,#81c784)',
+    affectedCrops:['Maize','Tomato','Rice','Yam'],
+    symptoms:[
+      'Small circular to oval brown or gray spots on leaves',
+      'Spots often have a yellow halo around them',
+      'Affected leaves turn yellow and drop prematurely',
+      'In severe cases, entire leaf surface becomes necrotic',
+    ],
+    causes:[
+      'Caused by fungal pathogens (Cercospora, Helminthosporium, Alternaria species)',
+      'Spreads through infected seeds, rain splash, and wind',
+      'High humidity (>80%) and warm temperatures (25–30°C) favor infection',
+      'Dense planting that limits air circulation encourages disease',
+    ],
+    treatments:[
+      'Apply copper-based fungicides (Mancozeb 80% WP) at first sign of infection',
+      'Remove and destroy infected leaves immediately',
+      'Ensure proper plant spacing to improve air circulation',
+      'Avoid overhead irrigation; water at base of plant',
+      'Use disease-resistant varieties in subsequent planting seasons',
+      'Rotate crops to break disease cycle',
+    ]
+  },
+  {
+    id:'root-rot', name:'Root Rot', emoji:'🌱', severity:'high',
+    color:'linear-gradient(135deg,#5d4037,#a1887f)',
+    affectedCrops:['Cassava','Yam','Tomato','Maize'],
+    symptoms:[
+      'Plants wilt during daytime even when soil is moist',
+      'Roots turn brown, black, or mushy when pulled up',
+      'Stunted growth and yellowing of lower leaves',
+      'Easy uprooting of infected plants due to root decay',
+      'Foul smell from decayed root tissue',
+    ],
+    causes:[
+      'Caused by soil-borne fungi (Pythium, Phytophthora, Fusarium species)',
+      'Waterlogged or poorly drained soil is the primary risk factor',
+      'Infected soil, plant debris, or contaminated tools spread the pathogen',
+      'Overwatering is a common trigger in smallholder farms',
+    ],
+    treatments:[
+      'Improve drainage immediately — dig drainage channels around affected area',
+      'Remove and burn infected plants to prevent spread',
+      'Apply Metalaxyl-based fungicide to soil around remaining plants',
+      'Avoid planting in same location for at least 2 seasons',
+      'Treat planting materials with fungicide before planting',
+      'Raise planting beds or ridges to improve drainage',
+    ]
+  },
+  {
+    id:'wilt', name:'Wilt Disease', emoji:'🥀', severity:'high',
+    color:'linear-gradient(135deg,#c0392b,#e57373)',
+    affectedCrops:['Tomato','Cassava','Maize','Yam'],
+    symptoms:[
+      'Sudden wilting of leaves even when soil is adequately moist',
+      'Yellowing starts from lower leaves and progresses upward',
+      'Brown or dark discoloration seen when stem is cut',
+      'Plant collapses rapidly within days in bacterial wilt',
+      'Milky white bacterial ooze from cut stem (bacterial wilt)',
+    ],
+    causes:[
+      'Bacterial wilt: caused by Ralstonia solanacearum (spreads through soil and water)',
+      'Fusarium wilt: caused by Fusarium oxysporum (soil-borne fungus)',
+      'Insect vectors (aphids, whiteflies) can transmit viral wilt pathogens',
+      'Infected soil and contaminated farm tools are major sources',
+    ],
+    treatments:[
+      'Remove and destroy infected plants immediately — do not compost',
+      'Solarize soil (cover with clear plastic for 4–6 weeks in dry season)',
+      'Apply Carbendazim fungicide for Fusarium wilt control',
+      'Control insect vectors using systemic insecticides',
+      'Use resistant or tolerant varieties (e.g., FROSTY tomato varieties)',
+      'Sanitize all farm tools with 10% bleach solution',
+      'Practice 3-year crop rotation avoiding same plant family',
+    ]
+  },
+  {
+    id:'pest-attack', name:'Pest Attack', emoji:'🐛', severity:'med',
+    color:'linear-gradient(135deg,#f57c00,#ffb74d)',
+    affectedCrops:['Maize','Rice','Tomato','Cassava','Yam'],
+    symptoms:[
+      'Holes or ragged edges on leaves from chewing insects',
+      'Yellowing, curling or distorted leaves from sucking pests',
+      'Visible insects, larvae, or egg masses on plant surfaces',
+      'Frass (insect droppings) on leaves or around plant base',
+      'Poor fruit set, deformed fruits, or premature fruit drop',
+    ],
+    causes:[
+      'Fall Armyworm (Spodoptera frugiperda) — major pest of maize',
+      'African Rice Gall Midge — damages rice crops in flood-prone areas',
+      'Whiteflies and aphids — vectors of viral diseases in vegetables',
+      'Mealybugs — serious cassava pest causing "cassava mosaic"',
+      'Grasshoppers and locusts — cause widespread damage in dry season',
+    ],
+    treatments:[
+      'Scout fields twice weekly for early pest detection',
+      'Apply neem-based biopesticide (Azadirachtin) as first line of defense',
+      'Use chemical insecticides (Emamectin benzoate, Chlorpyrifos) for severe infestations',
+      'Install pheromone traps to monitor fall armyworm population',
+      'Encourage natural enemies (parasitic wasps, ladybirds) by avoiding broad-spectrum pesticides',
+      'Use push-pull strategy — intercrop maize with Desmodium to repel pests',
+      'Harvest early if pest pressure is too high to save yield',
+    ]
+  },
+];
+
+const WEATHER = {
+  rainy:{
+    title:'🌧️ Rainy Season Farming Tips',
+    color:'color-rainy',
+    months:'April – October',
+    sections:[
+      {
+        title:'🌱 Land Preparation & Planting',
+        tips:[
+          'Clear land and prepare beds at least 2 weeks before first rains to allow organic matter to decompose',
+          'Create ridges or mounds on flatland to prevent waterlogging around crop roots',
+          'Plant crops like maize, cassava, and yam immediately after the first substantial rainfall (50mm+)',
+          'Use short-duration crop varieties that mature before end of rains to reduce flood risk at harvest',
+        ]
+      },
+      {
+        title:'💧 Water & Soil Management',
+        tips:[
+          'Dig shallow drainage channels around your field before peak rains in June–July',
+          'Apply mulch (dried leaves, straw) to reduce soil erosion and maintain soil structure',
+          'Test soil pH after heavy rains — acidification is common; apply lime if below 5.5',
+          'Avoid tilling soil when it is waterlogged to prevent compaction and structure damage',
+        ]
+      },
+      {
+        title:'🌿 Crop Protection',
+        tips:[
+          'Monitor for fungal diseases intensively — high humidity accelerates leaf spot and blight spread',
+          'Apply preventive copper-based fungicides before heavy rain periods begin',
+          'Spray insecticides in early morning or evening to reduce wash-off and evaporation loss',
+          'Stake tomatoes and climbing vegetables early before strong winds arrive',
+        ]
+      },
+    ]
+  },
+  dry:{
+    title:'☀️ Dry Season Farming Tips',
+    color:'color-dry',
+    months:'November – March',
+    sections:[
+      {
+        title:'💧 Irrigation Management',
+        tips:[
+          'Set up drip or furrow irrigation before dry season starts to ensure water availability',
+          'Water crops in early morning (5–8 AM) or late evening to minimize evaporation losses',
+          'Schedule irrigation every 2–3 days for most vegetables; every 5–7 days for mature cassava',
+          'Mulch heavily around plant bases to retain soil moisture for up to 3× longer',
+        ]
+      },
+      {
+        title:'🌾 Best Dry Season Crops',
+        tips:[
+          'Dry season is ideal for tomato, pepper, onion, and leafy vegetables with irrigation',
+          'Rice can be grown in irrigated lowlands during dry season (October–November planting)',
+          'Watermelon and cucumber thrive in dry season with regular irrigation',
+          'Legumes (cowpea, groundnut) can fix nitrogen in soil and grow with minimal water',
+        ]
+      },
+      {
+        title:'🔥 Heat & Drought Stress',
+        tips:[
+          'Look for heat stress signs: leaf rolling, wilting at midday even after watering',
+          'Apply potassium fertilizer to improve drought tolerance in stressed crops',
+          'Use shade netting for seedling nurseries during peak heat (December–February)',
+          'Harvest crops slightly early in dry season — heat accelerates ripening and quality loss',
+        ]
+      },
+    ]
+  },
+  flood:{
+    title:'🌊 Flood Prevention & Management',
+    color:'color-flood',
+    months:'July – September (Peak Risk)',
+    sections:[
+      {
+        title:'🏗️ Before the Flood Season',
+        tips:[
+          'Identify low-lying areas on your farm and avoid planting long-duration crops there',
+          'Construct proper drainage channels at the borders of your farm before July',
+          'Build raised planting beds at least 30 cm high for vegetables and tomatoes',
+          'Choose flood-tolerant crop varieties (e.g., FARO rice varieties for lowland flooding)',
+        ]
+      },
+      {
+        title:'🚨 During Flood Risk Period',
+        tips:[
+          'Monitor weather forecasts using radio (NIMET — Nigerian Meteorological Agency)',
+          'Harvest any mature or near-mature crops immediately when flooding is forecast',
+          'Cover stored inputs (fertilizer, seeds) with waterproof tarpaulin and elevate off ground',
+          'Do not apply fertilizer when rain is forecast within 24 hours — it will wash away',
+        ]
+      },
+      {
+        title:'♻️ Post-Flood Recovery',
+        tips:[
+          'Allow flood water to drain for at least 5–7 days before re-entering flooded fields',
+          'Remove all dead plant debris — it harbors fungal and bacterial pathogens',
+          'Apply lime (calcium oxide) to waterlogged soil to restore pH and kill pathogens',
+          'Replant quickly using short-duration crops to still make something from the season',
+          'Apply foliar fertilizer to surviving plants to boost recovery',
+        ]
+      },
+    ]
+  }
+};
+
+// ===================================================
+//  STATE & STORAGE
+// ===================================================
+let currentScreen = 'home';
+let currentDetailFrom = 'crops';
+let currentCropId = null;
+let currentDiseaseId = null;
+let activeSeason = 'rainy';
+let searchTimeout = null;
+
+function ls_get(k){try{return JSON.parse(localStorage.getItem('agroaid_'+k)||'null');}catch(e){return null;}}
+function ls_set(k,v){try{localStorage.setItem('agroaid_'+k,JSON.stringify(v));}catch(e){}}
+function getBookmarks(){return ls_get('bookmarks')||[];}
+function getReminders(){return ls_get('reminders')||[];}
+function getUserName(){return ls_get('name')||'';}
+
+// ===================================================
+//  NAVIGATION
+// ===================================================
+function navigate(target){
+  document.querySelectorAll('.screen').forEach(s=>s.classList.remove('active'));
+  document.querySelectorAll('.nav-btn').forEach(b=>b.classList.remove('active'));
+  document.getElementById('screen-'+target).classList.add('active');
+  const nb = document.getElementById('nav-'+target);
+  if(nb) nb.classList.add('active');
+  currentScreen = target;
+  if(target==='home'){renderHomeCrops();updateHeroName();}
+  if(target==='crops') renderCropsGrid();
+  if(target==='diseases') renderDiseasesList();
+  if(target==='weather') renderWeather();
+  if(target==='bookmarks') renderBookmarks();
+  if(target==='settings') renderSettings();
+}
+
+function goBackFromDetail(from){navigate(from);}
+
+function showCropDetail(id, fromHome){
+  currentCropId = id;
+  currentDetailFrom = fromHome ? 'home' : 'crops';
+  const crop = CROPS.find(c=>c.id===id);
+  const topbar = document.getElementById('crop-detail-topbar');
+  topbar.querySelector('button').onclick = ()=>goBackFromDetail(currentDetailFrom);
+  document.getElementById('crop-detail-topbar-title').textContent = crop.name;
+  document.getElementById('crop-detail-content').innerHTML = buildCropDetail(crop);
+  updateBookmarkBtn('crop',id);
+  document.querySelectorAll('.screen').forEach(s=>s.classList.remove('active'));
+  document.querySelectorAll('.nav-btn').forEach(b=>b.classList.remove('active'));
+  document.getElementById('screen-crop-detail').classList.add('active');
+  document.getElementById('screen-crop-detail').scrollTop = 0;
+}
+
+function showDiseaseDetail(id, fromHome){
+  currentDiseaseId = id;
+  currentDetailFrom = fromHome ? 'home' : 'diseases';
+  const d = DISEASES.find(x=>x.id===id);
+  const topbar = document.getElementById('disease-detail-topbar');
+  topbar.querySelector('button').onclick = ()=>goBackFromDetail(currentDetailFrom);
+  document.getElementById('disease-detail-topbar-title').textContent = d.name;
+  document.getElementById('disease-detail-content').innerHTML = buildDiseaseDetail(d);
+  updateBookmarkBtn('disease',id);
+  document.querySelectorAll('.screen').forEach(s=>s.classList.remove('active'));
+  document.querySelectorAll('.nav-btn').forEach(b=>b.classList.remove('active'));
+  document.getElementById('screen-disease-detail').classList.add('active');
+  document.getElementById('screen-disease-detail').scrollTop = 0;
+}
+
+// ===================================================
+//  BUILDERS
+// ===================================================
+function cropCardHTML(crop, fromHome){
+  return `<div class="crop-card" onclick="showCropDetail('${crop.id}',${fromHome||false})">
+    <div class="crop-card-img" style="background:${crop.bg}">${crop.emoji}</div>
+    <div class="crop-card-body">
+      <div class="crop-card-name">${crop.name}</div>
+      <div class="crop-card-sub">${crop.subtitle.split(' ').slice(0,4).join(' ')}…</div>
+    </div>
+  </div>`;
+}
+
+function buildCropDetail(crop){
+  return `
+    <div class="detail-hero" style="background:${crop.bg}">
+      <span class="detail-emoji">${crop.emoji}</span>
+      <div class="detail-title">${crop.name}</div>
+      <div class="detail-sub">${crop.subtitle}</div>
+    </div>
+    <div style="padding:16px;">
+      <div class="info-card">
+        <h3>📅 Growing Information</h3>
+        <div class="info-row"><span class="info-label">🌦️ Season</span><span class="info-value">${crop.season}</span></div>
+        <div class="info-row"><span class="info-label">🪱 Soil</span><span class="info-value">${crop.soil}</span></div>
+        <div class="info-row"><span class="info-label">💧 Water</span><span class="info-value">${crop.water}</span></div>
+        <div class="info-row"><span class="info-label">📏 Spacing</span><span class="info-value">${crop.spacing}</span></div>
+        <div class="info-row"><span class="info-label">⚗️ Fertilizer</span><span class="info-value">${crop.fertilizer}</span></div>
+        <div class="info-row"><span class="info-label">🏆 Harvest</span><span class="info-value">${crop.harvest}</span></div>
+      </div>
+      <div class="info-card">
+        <h3>💡 Farming Tips</h3>
+        ${crop.tips.map((t,i)=>`<div class="info-row"><span class="info-label">${i+1}.</span><span class="info-value">${t}</span></div>`).join('')}
+      </div>
+    </div>
+    <div style="height:80px;"></div>`;
+}
+
+function buildDiseaseDetail(d){
+  const sev = {high:'🔴 High',med:'🟡 Medium',low:'🟢 Low'}[d.severity];
+  return `
+    <div class="detail-hero" style="background:${d.color}">
+      <span class="detail-emoji">${d.emoji}</span>
+      <div class="detail-title">${d.name}</div>
+      <div class="detail-sub">Severity: ${sev}</div>
+    </div>
+    <div style="padding:16px;">
+      <div class="info-card">
+        <h3>🌿 Affected Crops</h3>
+        <div class="chip-row">${d.affectedCrops.map(c=>`<span class="tag-badge">${c}</span>`).join('')}</div>
+      </div>
+      <div class="info-card">
+        <h3>🔍 Symptoms</h3>
+        ${d.symptoms.map((s,i)=>`<div class="info-row"><span class="info-label">${i+1}.</span><span class="info-value">${s}</span></div>`).join('')}
+      </div>
+      <div class="info-card">
+        <h3>⚠️ Causes</h3>
+        ${d.causes.map((c,i)=>`<div class="info-row"><span class="info-label">${i+1}.</span><span class="info-value">${c}</span></div>`).join('')}
+      </div>
+      <div class="info-card">
+        <h3>💊 Treatment</h3>
+        ${d.treatments.map((t,i)=>`<div class="info-row"><span class="info-label amber tag-badge">${i+1}</span><span class="info-value">${t}</span></div>`).join('')}
+      </div>
+    </div>
+    <div style="height:80px;"></div>`;
+}
+
+// ===================================================
+//  RENDER FUNCTIONS
+// ===================================================
+function renderHomeCrops(filter){
+  filter = filter || 'all';
+  const filtered = filter==='all' ? CROPS : CROPS.filter(c=>c.category===filter);
+  document.getElementById('home-crop-grid').innerHTML = filtered.map(c=>cropCardHTML(c,true)).join('');
+}
+
+function renderCropsGrid(){
+  document.getElementById('crops-grid').innerHTML = CROPS.map(c=>cropCardHTML(c,false)).join('');
+}
+
+function renderDiseasesList(){
+  document.getElementById('diseases-list').innerHTML = DISEASES.map(d=>`
+    <div class="disease-card" onclick="showDiseaseDetail('${d.id}',false)">
+      <div class="disease-card-header">
+        <div class="disease-icon-wrap" style="background:${d.color}">${d.emoji}</div>
+        <div>
+          <div class="disease-card-name">${d.name}</div>
+          <div class="disease-card-crops">${d.affectedCrops.slice(0,3).join(' · ')}</div>
+        </div>
+        <div class="severity-dot severity-${d.severity}"></div>
+      </div>
+    </div>`).join('');
+}
+
+function renderWeather(){
+  const season = WEATHER[activeSeason];
+  const content = document.getElementById('weather-content');
+  content.innerHTML = season.sections.map(section=>`
+    <div class="weather-card">
+      <div class="weather-card-title">${section.title}</div>
+      ${section.tips.map(t=>`
+        <div class="weather-tip-item">
+          <div class="tip-dot"></div>
+          <div>${t}</div>
+        </div>`).join('')}
+    </div>`).join('');
+}
+
+function renderBookmarks(){
+  const bms = getBookmarks();
+  const el = document.getElementById('bookmarks-content');
+  if(!bms.length){
+    el.innerHTML = `<div class="empty-state">
+      <span class="empty-icon">🔖</span>
+      <h3>No Saved Items Yet</h3>
+      <p>Bookmark crops and diseases you want to revisit quickly.</p>
+    </div>`;return;
+  }
+  el.innerHTML = `<div class="bookmark-list">`+bms.map(bm=>`
+    <div class="bookmark-item" onclick="openBookmark('${bm.id}','${bm.type}')">
+      <div class="bookmark-item-icon">${bm.emoji}</div>
+      <div>
+        <div class="bookmark-item-title">${bm.name}</div>
+        <div class="bookmark-item-type">${bm.type==='crop'?'🌾 Crop Advisory':'🔬 Disease Info'}</div>
+      </div>
+      <button class="bookmark-remove" onclick="removeBookmark(event,'${bm.id}')">✕</button>
+    </div>`).join('')+`</div>`;
+}
+
+function renderSettings(){
+  const name = getUserName();
+  document.getElementById('settings-name').textContent = name || 'Farmer';
+  document.getElementById('name-display').textContent = name || 'Tap to set your name';
+  renderRemindersList();
+}
+
+function renderRemindersList(){
+  const reminders = getReminders();
+  const el = document.getElementById('reminders-list');
+  if(!reminders.length){
+    el.innerHTML = `<div style="text-align:center;padding:16px;color:var(--text-light);font-size:13px;">No reminders set yet.</div>`;
+    return;
+  }
+  el.innerHTML = reminders.map((r,i)=>`
+    <div class="reminder-item">
+      <span class="reminder-time">⏰ ${r.time}</span>
+      <span class="reminder-text">${r.text}</span>
+      <button class="reminder-delete" onclick="deleteReminder(${i})">🗑️</button>
+    </div>`).join('');
+}
+
+function updateHeroName(){
+  const name = getUserName();
+  document.querySelector('.hero-name').textContent = name ? `Welcome, ${name}! 👋` : 'Welcome to AgroAid';
+}
+
+// ===================================================
+//  SEARCH
+// ===================================================
+function handleSearch(val){
+  clearTimeout(searchTimeout);
+  const results = document.getElementById('search-results');
+  if(!val.trim()){results.style.display='none';return;}
+  searchTimeout = setTimeout(()=>{
+    const q = val.toLowerCase();
+    const matchCrops = CROPS.filter(c=>c.name.toLowerCase().includes(q)||c.subtitle.toLowerCase().includes(q));
+    const matchDiseases = DISEASES.filter(d=>d.name.toLowerCase().includes(q)||d.affectedCrops.some(ac=>ac.toLowerCase().includes(q)));
+    if(!matchCrops.length && !matchDiseases.length){
+      results.style.display='block';
+      results.innerHTML = `<div style="text-align:center;padding:16px;color:var(--text-light);font-size:13px;">No results for "${val}"</div>`;
+      return;
+    }
+    results.style.display='block';
+    results.innerHTML = [
+      ...matchCrops.map(c=>`<div class="search-result-item" onclick="showCropDetail('${c.id}',true)"><div class="sr-icon">${c.emoji}</div><div><div class="sr-title">${c.name}</div><div class="sr-type">🌾 Crop Advisory</div></div></div>`),
+      ...matchDiseases.map(d=>`<div class="search-result-item" onclick="showDiseaseDetail('${d.id}',true)"><div class="sr-icon">${d.emoji}</div><div><div class="sr-title">${d.name}</div><div class="sr-type">🔬 Disease</div></div></div>`)
+    ].join('');
+  },200);
+}
+
+// ===================================================
+//  FILTER
+// ===================================================
+function filterCropStrip(el, filter){
+  document.querySelectorAll('#crop-filter-strip .tip-pill').forEach(p=>p.classList.remove('active-filter'));
+  el.classList.add('active-filter');
+  renderHomeCrops(filter);
+}
+
+function showSeason(el, season){
+  document.querySelectorAll('.season-tab').forEach(t=>t.classList.remove('active'));
+  el.classList.add('active');
+  activeSeason = season;
+  renderWeather();
+}
+
+// ===================================================
+//  BOOKMARKS
+// ===================================================
+function toggleBookmark(type){
+  const id = type==='crop'?currentCropId:currentDiseaseId;
+  const item = type==='crop'?CROPS.find(c=>c.id===id):DISEASES.find(d=>d.id===id);
+  let bms = getBookmarks();
+  const idx = bms.findIndex(b=>b.id===id);
+  if(idx>-1){
+    bms.splice(idx,1);
+    ls_set('bookmarks',bms);
+    updateBookmarkBtn(type,id);
+    showToast('Removed from saved');
+  } else {
+    bms.push({id,type,name:item.name,emoji:item.emoji});
+    ls_set('bookmarks',bms);
+    updateBookmarkBtn(type,id);
+    showToast('✅ Saved to bookmarks','green');
+  }
+}
+
+function updateBookmarkBtn(type,id){
+  const bms = getBookmarks();
+  const saved = bms.some(b=>b.id===id);
+  const btn = document.getElementById(type+'-bookmark-btn');
+  if(btn){btn.classList.toggle('bookmarked',saved);btn.textContent=saved?'⭐':'🔖';}
+}
+
+function openBookmark(id, type){
+  if(type==='crop') showCropDetail(id,false);
+  else showDiseaseDetail(id,false);
+}
+
+function removeBookmark(e,id){
+  e.stopPropagation();
+  let bms = getBookmarks().filter(b=>b.id!==id);
+  ls_set('bookmarks',bms);
+  renderBookmarks();
+  showToast('Removed from saved');
+}
+
+// ===================================================
+//  REMINDERS
+// ===================================================
+function openReminderModal(){
+  document.getElementById('reminder-modal').classList.add('open');
+  document.getElementById('reminder-text').value='';
+  document.getElementById('reminder-time').value='06:00';
+  setTimeout(()=>document.getElementById('reminder-text').focus(),300);
+}
+
+function closeModal(){
+  document.getElementById('reminder-modal').classList.remove('open');
+}
+
+function closeModalOnOutside(e){
+  if(e.target===document.getElementById('reminder-modal')) closeModal();
+}
+
+function saveReminder(){
+  const text = document.getElementById('reminder-text').value.trim();
+  const time = document.getElementById('reminder-time').value;
+  if(!text){showToast('Enter a reminder message');return;}
+  const reminders = getReminders();
+  reminders.push({text,time});
+  ls_set('reminders',reminders);
+  closeModal();
+  showToast('✅ Reminder saved!','green');
+  if(currentScreen==='settings') renderRemindersList();
+}
+
+function deleteReminder(i){
+  const reminders = getReminders();
+  reminders.splice(i,1);
+  ls_set('reminders',reminders);
+  renderRemindersList();
+  showToast('Reminder deleted');
+}
+
+// ===================================================
+//  SETTINGS
+// ===================================================
+function editName(){
+  const current = getUserName();
+  const name = prompt('Enter your name:',current||'');
+  if(name!==null){
+    ls_set('name',name.trim());
+    renderSettings();
+    updateHeroName();
+    if(name.trim()) showToast(`Name saved: ${name.trim()}`,'green');
+  }
+}
+
+function clearData(){
+  if(confirm('This will clear all your bookmarks and reminders. Continue?')){
+    localStorage.removeItem('agroaid_bookmarks');
+    localStorage.removeItem('agroaid_reminders');
+    renderSettings();
+    showToast('Data cleared');
+  }
+}
+
+// ===================================================
+//  TOAST
+// ===================================================
+let toastTimeout = null;
+function showToast(msg, type){
+  const t = document.getElementById('toast');
+  t.textContent = msg;
+  t.className = 'toast show'+(type?' '+type:'');
+  clearTimeout(toastTimeout);
+  toastTimeout = setTimeout(()=>{t.className='toast';},2200);
+}
+
+// ===================================================
+//  INIT
+// ===================================================
+function init(){
+  renderHomeCrops();
+  updateHeroName();
+  // Register SW
+  if('serviceWorker' in navigator){
+    navigator.serviceWorker.register('sw.js').catch(()=>{});
+  }
+  // Schedule reminder notifications
+  scheduleReminders();
+}
+
+function scheduleReminders(){
+  if(!('Notification' in window)) return;
+  const reminders = getReminders();
+  if(!reminders.length) return;
+  // Check every minute
+  setInterval(()=>{
+    const now = new Date();
+    const hhmm = `${String(now.getHours()).padStart(2,'0')}:${String(now.getMinutes()).padStart(2,'0')}`;
+    reminders.forEach(r=>{
+      if(r.time===hhmm && Notification.permission==='granted'){
+        new Notification('🌱 AgroAid Reminder',{body:r.text,icon:'icons/icon-192.png'});
+      }
+    });
+  },60000);
+}
+
+document.addEventListener('DOMContentLoaded', init);
+</script>
+</body>
+</html>
